@@ -1,0 +1,10 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {send, START_TX, START_BALANCE, filterTx, toCSV, eur, totals, linePath} from '../data.mjs';
+const s0 = {balance: START_BALANCE, txs: START_TX};
+test('send reduces balance and adds a tx', () => { const r = send(s0, 'Sam', '10.50'); assert.equal(r.state.balance, 12470); assert.equal(r.state.txs[0].amt, -10.5); });
+test('send rejects bad input', () => { assert.ok(send(s0, '', 5).error); assert.ok(send(s0, 'Sam', 0).error); assert.ok(send(s0, 'Sam', 'abc').error); assert.ok(send(s0, 'Sam', 99999).error); });
+test('filter by text and category', () => { assert.equal(filterTx(START_TX, 'net').length, 1); assert.equal(filterTx(START_TX, '', 'Transport').length, 1); assert.equal(filterTx(START_TX, '', 'All').length, START_TX.length); });
+test('csv escapes quotes and has header', () => { const c = toCSV([{date:'d',name:'A "b"',cat:'c',amt:-1}]); assert.ok(c.startsWith('date,name,category,amount_eur')); assert.ok(c.includes('"A ""b"""')); });
+test('eur formats', () => { assert.equal(eur(12480.5), '€12,480.50'); assert.equal(eur(-9.99), '-€9.99'); });
+test('totals', () => { const t = totals(START_TX); assert.equal(t.income, 2570); assert.ok(Math.abs(t.spent - 264.18) < 0.01); });
+test('linePath spans width', () => { const p = linePath([1, 2, 3], 100, 50); assert.equal(p[0][0], 8); assert.equal(p[2][0], 92); });
