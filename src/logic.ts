@@ -23,9 +23,9 @@ export const seed = (): Data => ({
   accounts: [
     {id: 'a1', name: 'Main account', code: 'EUR', balance: 3620.3, chg: 1.2},
     {id: 'a2', name: 'Savings', code: 'EUR', balance: 3410, chg: 0.4},
-    {id: 'a3', name: 'Travel pot', code: 'EUR', balance: 1950.2, chg: -0.3},
-    {id: 'a4', name: 'Rent reserve', code: 'EUR', balance: 1200, chg: 0},
-    {id: 'a5', name: 'Cash buffer', code: 'EUR', balance: 800, chg: 0},
+    {id: 'a3', name: 'Travel pot', code: 'EUR', balance: 2210.4, chg: -0.3},
+    {id: 'a4', name: 'Rent reserve', code: 'EUR', balance: 1350, chg: 0},
+    {id: 'a5', name: 'Cash buffer', code: 'EUR', balance: 655.25, chg: 0},
   ],
   txs: [
     {id: 't1', title: 'Spotify', cat: 'Subscription', amount: -9.99, ts: '2026-10-28T09:12:00', card: true},
@@ -42,7 +42,7 @@ export const seed = (): Data => ({
 });
 export const total = (a: Account[]) => Math.round(a.reduce((s, x) => s + (x.code === 'EUR' ? x.balance : convert(x.balance, x.code, 'EUR')), 0) * 100) / 100; // in EUR
 const r2 = (n: number) => Math.round(n * 100) / 100;
-export function fmt(n: number) { // 12480.5 -> {i:'12,480', d:'50'}
+export function fmt(n: number) { // 12745.95 -> {i:'12,745', d:'50'}
   const s = Math.abs(r2(n)).toFixed(2); const [i, d] = s.split('.');
   return {i: i.replace(/\B(?=(\d{3})+(?!\d))/g, ','), d};
 }
