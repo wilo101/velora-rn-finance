@@ -91,7 +91,7 @@ export function SignUp({go, back}: Nav) {
     <View style={{flex: 1}}><ScrollView contentContainerStyle={PAD} keyboardShouldPersistTaps="handled"><Bg />
         <Top title="Create Your Account" back={back} />
         <View style={{...card, marginTop: 8}}>
-          <Field label="Full name" value={name} onChange={setName} placeholder="Alex Morgan" />
+          <Field label="Full name" value={name} onChange={setName} placeholder="Sam Rivera" />
           <Field label="Email address" value={email} onChange={setEmail} placeholder="name@example.com" kb="email-address" />
           {err ? <Msg err text={err} /> : null}
           <Btn label="Sign up" onPress={submit} />
@@ -103,7 +103,7 @@ export function SignUp({go, back}: Nav) {
 }
 export function Home({go}: Nav) {
   const {d, now} = useApp(); const dim = useWindowDimensions(); const bigText = ((globalThis as any).__FS ?? dim.fontScale ?? 1) > 1.3; const [hide, setHide] = useState(false); const f = fmt(netWorth(d)); const net = monthNet(d.txs, now.getFullYear(), now.getMonth());
-  const nm = d.user?.name ?? 'Alex Morgan'; const hr = now.getHours(); const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const nm = d.user?.name ?? 'Sam Rivera'; const hr = now.getHours(); const greet = hr < 12 ? 'Morning' : hr < 18 ? 'Afternoon' : 'Evening';
   return (
     <View style={{flex: 1}}><ScrollView contentContainerStyle={{...PAD, paddingBottom: 156}} showsVerticalScrollIndicator={false}><Bg />
         <View style={{...row, justifyContent: 'space-between'}}>
@@ -119,7 +119,7 @@ export function Home({go}: Nav) {
             <T style={{fontSize: 11, color: net >= 0 ? '#0B7A3B' : '#B3202A', marginTop: 2}}>{`${eur(net, true)} this month`}</T>
           </View>
           <View style={{...row, justifyContent: 'space-around', paddingBottom: 16, flexWrap: bigText ? 'wrap' : 'nowrap'}}>
-            {[['plus', 'Add money', 'addmoney'], ['send', 'Transfer', 'send'], ['swap', 'Exchange', 'exchange'], ['more', 'More', 'profile']].map(([i, l, r]) => (
+            {[['plus', 'Top up', 'addmoney'], ['send', 'Pay', 'send'], ['swap', 'Convert', 'exchange'], ['more', 'Menu', 'profile']].map(([i, l, r]) => (
               <Tap key={l} onPress={() => go(r)} accessibilityRole="button" accessibilityLabel={l} style={{alignItems: 'center', ...(bigText ? {width: '50%', marginBottom: 10} : {flex: 1}), paddingHorizontal: 6}}>
                 <View style={{width: 44, height: 44, borderRadius: 22, backgroundColor: '#F1F4FA', alignItems: 'center', justifyContent: 'center', marginBottom: 6}}><Ic n={i} s={19} /></View>
                 <T style={{fontFamily: F.semi, fontSize: 11, textAlign: 'center'}}>{l}</T>
@@ -374,7 +374,7 @@ export function Cards({say, go}: Nav) {
               <Image source={src} style={{position: 'absolute', width: 300, height: 182}} />
               <View style={{position: 'absolute', left: 14, top: 12}}><Chip><View style={row}><Logo size={16} bg="rgba(255,255,255,0.28)" /><T style={{fontFamily: F.bold, color: '#fff', letterSpacing: 2, marginLeft: 6}}>VELORA</T></View></Chip></View>
               <View style={{position: 'absolute', left: 14, top: 88}}><Chip><T style={{fontFamily: F.semi, fontSize: 17, color: '#fff', letterSpacing: 1.5}}>{c.reveal ? '5737 4277 4925 2858' : '•••• •••• •••• 2858'}</T></Chip></View>
-              <View style={{position: 'absolute', left: 14, bottom: 12}}><Chip><T style={{fontSize: 11, color: '#fff'}}>{`${d.user?.name ?? 'Alex Morgan'}   ${c.reveal ? '05/25' : '••/••'}`}</T></Chip></View>
+              <View style={{position: 'absolute', left: 14, bottom: 12}}><Chip><T style={{fontSize: 11, color: '#fff'}}>{`${d.user?.name ?? 'Sam Rivera'}   ${c.reveal ? '05/25' : '••/••'}`}</T></Chip></View>
               {c.frozen ? <View style={{position: 'absolute', right: 14, top: 12}}><Chip><T style={{fontFamily: F.bold, color: '#fff', fontSize: 11}}>FROZEN</T></Chip></View> : null}
             </View>
           ))}
