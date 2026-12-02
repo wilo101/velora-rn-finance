@@ -6,7 +6,7 @@ import {seed} from '../src/logic';
 const mem: Record<string, string> = {};
 const storage = {getItem: async (k: string) => mem[k] ?? null, setItem: async (k: string, v: string) => {mem[k] = v;}} as any;
 const NOW = new Date('2026-10-28T09:41:00');
-const user = {name: 'Alex Morgan', email: 'alex@example.com'};
+const user = {name: 'Sam Rivera', email: 'sam@example.com'};
 const text = (r: ReactTestRenderer.ReactTestRenderer) => JSON.stringify(r.toJSON());
 async function mount(route: string, guest = false) {
   let r!: ReactTestRenderer.ReactTestRenderer;
@@ -17,7 +17,7 @@ const live: any[] = [];
 afterEach(async () => { while (live.length) { const r = live.pop(); await act(async () => { r.unmount(); }); } });
 beforeEach(() => { Object.keys(mem).forEach(k => delete mem[k]); });
 describe('screens render', () => {
-  it('home shows balance and accounts', async () => { const r = await mount('home'); const t = text(r); expect(t).toContain('12,480'); expect(t).toContain('Main account'); expect(t).toContain('Add money'); });
+  it('home shows balance and accounts', async () => { const r = await mount('home'); const t = text(r); expect(t).toContain('12,745'); expect(t).toContain('Main account'); expect(t).toContain('Top up'); });
   it('welcome shows tagline and simulation note', async () => { const t = text(await mount('welcome', true)); expect(t).toContain('Banking Made Simple.'); expect(t).toContain('Local simulation'); });
   it.each([['payments', 'Recent Contacts'], ['analytics', 'Total Spending'], ['cards', 'Card transactions'], ['ai', 'Scripted helper'], ['profile', 'About this study'], ['exchange', 'Same currency'], ['cardpick', 'Personalise your card'], ['wallet', 'Add to Apple Wallet'], ['send', 'Send Money'], ['addmoney', 'Simulation'], ['signup', 'Create Your Account']])('%s renders', async (n, s) => { expect(text(await mount(n))).toContain(s); });
   it('cards screen has freeze control', async () => { expect(text(await mount('cards'))).toContain('Freeze'); });
@@ -44,19 +44,19 @@ describe('persistence', () => {
     const r = await mount('buy'); await type(r, 'Amount (EUR)', '257'); await press(r, 'Buy VLRA'); await act(async () => { r.unmount(); }); live.pop();
     const p = await mount('profile'); await press(p, 'Reset sample data'); expect(text(p)).toContain('Reset all sample data?'); expect(JSON.parse(mem['velora-study.v1']).holdings.vlra).toBe(2.000779);
     await press(p, 'Keep my data'); expect(JSON.parse(mem['velora-study.v1']).holdings.vlra).toBe(2.000779);
-    await press(p, 'Reset sample data'); await press(p, 'Confirm reset'); expect(text(p)).toContain('Sample data restored.'); const s = JSON.parse(mem['velora-study.v1']); expect(s.holdings.vlra).toBeUndefined(); expect(s.accounts[0].balance).toBe(3620.3); expect(s.user.name).toBe('Alex Morgan');
+    await press(p, 'Reset sample data'); await press(p, 'Confirm reset'); expect(text(p)).toContain('Sample data restored.'); const s = JSON.parse(mem['velora-study.v1']); expect(s.holdings.vlra).toBeUndefined(); expect(s.accounts[0].balance).toBe(3620.3); expect(s.user.name).toBe('Sam Rivera');
   });
   it('a purchase survives a relaunch and everything reconciles', async () => {
     const r = await mount('buy'); await type(r, 'Amount (EUR)', '257'); await press(r, 'Buy VLRA'); expect(text(r)).toContain('Bought 2.000779 VLRA (simulated)');
     await act(async () => { r.unmount(); }); live.pop();
     const saved = JSON.parse(mem['velora-study.v1']); expect(saved.holdings.vlra).toBe(2.000779); expect(saved.accounts[0].balance).toBe(3363.3); expect(saved.txs[0].title).toBe('Bought VLRA (sample)');
     const c = await mount('coin'); expect(text(c)).toContain('2.000779 VLRA'); await act(async () => { c.unmount(); }); live.pop();
-    const h = await mount('home'); const t = text(h); expect(t).toContain('12,480'); expect(t).toContain('€3,363.30'); expect(t).toContain('VELORA'); expect(t).toContain('€257.00');
+    const h = await mount('home'); const t = text(h); expect(t).toContain('12,745'); expect(t).toContain('€3,363.30'); expect(t).toContain('VELORA'); expect(t).toContain('€257.00');
   });
 });
 describe('new flows', () => {
   it('home lists sample assets and opens the asset detail with Buy', async () => {
-    const r = await mount('home'); expect(text(r)).toContain('Bitcoin'); expect(text(r)).toContain('12,480');
+    const r = await mount('home'); expect(text(r)).toContain('Bitcoin'); expect(text(r)).toContain('12,745');
     const r2 = await mount('coin'); expect(text(r2)).toContain('Market cap'); expect(text(r2)).toContain('Circulating Supply'); expect(text(r2)).toContain('not market data');
   });
   it('buy flow: validates, buys and shows a simulated confirmation', async () => {
