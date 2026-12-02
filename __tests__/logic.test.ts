@@ -1,11 +1,11 @@
 import {migrate, buyAsset, netWorth, assetsTotal, holdingOf, ASSETS, addVCard, removeVCard, toggleVCard, toggleFav, favFirst, filterPayments, spendingDetail, cancelRequest, convert, markAllRead, mobileTopUp, notices, openAccount, requestMoney, simulatePaid, addMoney, answer, CONTACTS, eur, exchange, fmt, monthNet, monthSpent, PROMPTS, seed, send, setCard, total, validAmount, when} from '../src/logic';
 const NOW = new Date('2026-10-28T09:41:00');
 describe('money logic', () => {
-  it('seed total is 12,480.50', () => { expect(netWorth(seed())).toBe(12480.5); expect(fmt(12480.5)).toEqual({i: '12,480', d: '50'}); expect(eur(-6.5)).toBe('-€6.50'); expect(eur(4569.32, true)).toBe('+€4,569.32'); });
+  it('seed total is 12,745.95', () => { expect(netWorth(seed())).toBe(12745.95); expect(fmt(12745.95)).toEqual({i: '12,745', d: '95'}); expect(eur(-6.5)).toBe('-€6.50'); expect(eur(4569.32, true)).toBe('+€4,569.32'); });
   it('validates amounts', () => { expect(validAmount('')).toBe('Enter an amount'); expect(validAmount('abc')).toBe('Enter an amount'); expect(validAmount('0')).toBe('Amount must be above zero'); expect(validAmount('1.234')).toBe('Use at most 2 decimals'); expect(validAmount('99999', 100)).toBe('Not enough balance'); expect(validAmount('12,5', 100)).toBeNull(); });
   it('send moves money and records a transaction', () => {
     const r = send(seed(), 'c1', 'a1', '20.50', NOW); if (!r.ok) throw new Error(r.error);
-    expect(r.data.accounts[0].balance).toBe(3599.8); expect(r.data.txs[0]).toMatchObject({title: 'John Doe', amount: -20.5, cat: 'Transfer'}); expect(total(r.data.accounts)).toBe(10960);
+    expect(r.data.accounts[0].balance).toBe(3599.8); expect(r.data.txs[0]).toMatchObject({title: 'John Doe', amount: -20.5, cat: 'Transfer'}); expect(total(r.data.accounts)).toBe(11225.45);
   });
   it('send rejects bad input and overdraft', () => {
     expect(send(seed(), '', 'a1', '5', NOW)).toEqual({ok: false, error: 'Choose who to send to'});
@@ -15,7 +15,7 @@ describe('money logic', () => {
   it('add money is capped and exchange keeps the total', () => {
     expect(addMoney(seed(), 'a1', '6000', NOW)).toEqual({ok: false, error: 'Sample top-up limit is €5,000'});
     const a = addMoney(seed(), 'a2', '100', NOW); if (!a.ok) throw new Error(a.error); expect(a.data.accounts[1].balance).toBe(3510);
-    const e = exchange(seed(), 'a1', 'a2', '100', NOW); if (!e.ok) throw new Error(e.error); expect(total(e.data.accounts)).toBe(10980.5); expect(e.data.accounts[0].balance).toBe(3520.3);
+    const e = exchange(seed(), 'a1', 'a2', '100', NOW); if (!e.ok) throw new Error(e.error); expect(total(e.data.accounts)).toBe(11245.95); expect(e.data.accounts[0].balance).toBe(3520.3);
     expect(exchange(seed(), 'a1', 'a1', '5', NOW)).toEqual({ok: false, error: 'Pick two different accounts'});
   });
   it('card controls clamp the limit', () => { const d = setCard(seed(), {limit: 100}); expect(d.card.limit).toBe(500); expect(setCard(seed(), {frozen: true}).card.frozen).toBe(true); expect(setCard(seed(), {limit: 99999}).card.limit).toBe(10000); });
@@ -23,7 +23,7 @@ describe('money logic', () => {
   it('formats times', () => { expect(when('2026-10-28T09:12:00', NOW)).toBe('Today, 9:12 AM'); expect(when('2026-10-27T20:30:00', NOW)).toBe('Yesterday, 8:30 PM'); expect(when('2026-10-15T08:10:00', NOW)).toBe('Oct 15, 2026'); });
   it('helper answers come from the data', () => {
     const d = seed(); expect(answer(PROMPTS[0], d, 2026, 9)).toContain('€270.98'); expect(answer(PROMPTS[0], d, 2026, 9)).toContain('Shopping');
-    expect(answer(PROMPTS[1], d, 2026, 9)).toContain('€1,590.00'); expect(answer(PROMPTS[2], d, 2026, 9)).toContain('Apple Store'); expect(answer(PROMPTS[3], d, 2026, 9)).toContain('Main account holds 33%');
+    expect(answer(PROMPTS[1], d, 2026, 9)).toContain('€1,590.00'); expect(answer(PROMPTS[2], d, 2026, 9)).toContain('Apple Store'); expect(answer(PROMPTS[3], d, 2026, 9)).toContain('Main account holds 32%');
     expect(answer(PROMPTS[0], d, 2025, 1)).toBe('No spending recorded this month.');
   });
 });
@@ -35,7 +35,7 @@ describe('new logic', () => {
     expect(openAccount(o.data, 'holiday', 'EUR')).toEqual({ok: false, error: 'An account with that name exists'}); expect(openAccount(seed(), '', 'EUR').ok).toBe(false); expect(openAccount(seed(), 'X', 'JPY').ok).toBe(false);
     expect(convert(100, 'EUR', 'USD')).toBe(108); expect(convert(108, 'USD', 'EUR')).toBe(100);
     const id = o.data.accounts[5].id; const e = exchange(o.data, 'a1', id, '100', NOW2); if (!e.ok) throw new Error(e.error);
-    expect(e.data.accounts[5].balance).toBe(108); expect(e.data.accounts[0].balance).toBe(3520.3); expect(total(e.data.accounts)).toBe(10980.5);
+    expect(e.data.accounts[5].balance).toBe(108); expect(e.data.accounts[0].balance).toBe(3520.3); expect(total(e.data.accounts)).toBe(11245.95);
   });
   it('requests: validate, cancel, simulate paid', () => {
     expect(requestMoney(seed(), 'zz', '5', '', NOW2).ok).toBe(false); expect(requestMoney(seed(), 'c1', '0', '', NOW2).ok).toBe(false); expect(requestMoney(seed(), 'c1', '6000', '', NOW2).ok).toBe(false);
@@ -76,10 +76,10 @@ describe('cards, favourites, filters, detail', () => {
 });
 
 describe('sample assets', () => {
-  it('seed assets are worth 1,500 and total net worth stays 12,480.50', () => { expect(assetsTotal(seed())).toBe(1500); expect(total(seed().accounts)).toBe(10980.5); expect(ASSETS.map(a => a.sym)).toEqual(['VLRA', 'BTC', 'ETH', 'USDT', 'XRP', 'USDC', 'GUSD']); });
+  it('seed assets are worth 1,500 and total net worth stays 12,745.95', () => { expect(assetsTotal(seed())).toBe(1500); expect(total(seed().accounts)).toBe(11245.95); expect(ASSETS.map(a => a.sym)).toEqual(['VLRA', 'BTC', 'ETH', 'USDT', 'XRP', 'USDC', 'GUSD']); });
   it('buying moves money from the account into holdings and keeps net worth', () => {
     const r = buyAsset(seed(), 'a1', 'vlra', '1284.5', NOW); if (!r.ok) throw new Error(r.error);
-    expect(holdingOf(r.data, 'vlra')).toBe(10); expect(r.data.accounts[0].balance).toBe(2335.8); expect(netWorth(r.data)).toBe(12480.5); expect(r.data.txs[0].title).toContain('Bought VLRA');
+    expect(holdingOf(r.data, 'vlra')).toBe(10); expect(r.data.accounts[0].balance).toBe(2335.8); expect(netWorth(r.data)).toBe(12745.95); expect(r.data.txs[0].title).toContain('Bought VLRA');
   });
   it('buy validation', () => {
     expect(buyAsset(seed(), 'a1', 'zz', '50', NOW).ok).toBe(false); expect(buyAsset(seed(), 'zz', 'btc', '50', NOW).ok).toBe(false); expect(buyAsset(seed(), 'a1', 'btc', '', NOW).ok).toBe(false);
@@ -90,10 +90,10 @@ describe('sample assets', () => {
 describe('saved data migration', () => {
   it('a save from before assets keeps its money and gets no extra 1,500 allocation', () => {
     const old: any = {...seed(), accounts: seed().accounts.map(a => (a.id === 'a1' ? {...a, balance: 5120.3} : a))}; delete old.holdings; delete old.favs;
-    const m = migrate(JSON.parse(JSON.stringify(old))); expect(m.holdings).toEqual({}); expect(assetsTotal(m)).toBe(0); expect(netWorth(m)).toBe(12480.5); expect(m.accounts[0].balance).toBe(5120.3); expect(m.favs).toEqual([]);
+    const m = migrate(JSON.parse(JSON.stringify(old))); expect(m.holdings).toEqual({}); expect(assetsTotal(m)).toBe(0); expect(netWorth(m)).toBe(12745.95); expect(m.accounts[0].balance).toBe(5120.3); expect(m.favs).toEqual([]);
   });
   it('a current save keeps its holdings', () => {
     const r = buyAsset(seed(), 'a1', 'btc', '420', NOW); if (!r.ok) throw new Error(r.error);
-    const m = migrate(JSON.parse(JSON.stringify(r.data))); expect(holdingOf(m, 'btc')).toBe(0.02); expect(netWorth(m)).toBe(12480.5);
+    const m = migrate(JSON.parse(JSON.stringify(r.data))); expect(holdingOf(m, 'btc')).toBe(0.02); expect(netWorth(m)).toBe(12745.95);
   });
 });
