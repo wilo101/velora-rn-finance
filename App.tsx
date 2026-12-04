@@ -1,3 +1,4 @@
+import type {Storage} from './src/db';
 import React, {useEffect, useRef, useState} from 'react';
 import {Animated, Easing, Platform, StatusBar, View} from 'react-native';
 import {Assets, Coin, Buy, Spending, Accounts, Analytics, AddMoney, Notifs, RequestMoney, TopUp, AI, Asset, CardPick, Cards, Exchange, Home, Payments, Profile, Send, SignUp, Splash, Wallet, Welcome} from './src/screens';
@@ -77,4 +78,4 @@ export function Shell({initial, toast0}: {initial?: Route[]; toast0?: string}) {
     </View>
   );
 }
-export default function App() { return <Provider><Shell /></Provider>; }
+export default function App({storage}: {storage?: Storage} = {}) { return <Provider storage={storage}><Shell /></Provider>; }

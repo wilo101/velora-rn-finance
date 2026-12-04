@@ -1,5 +1,21 @@
 <p align="center"><img src="docs/showcase/velora-hero.jpg" alt="Velora app screens, design render" width="520"></p>
 
+## Run the actual mobile app with Expo
+
+```sh
+npm ci
+npm start
+```
+
+Open the QR code in Expo Go on iOS or Android, with a client compatible
+with Expo SDK 58. The app loads the original fonts and uses Expo SQLite
+for local data; this is the actual app, not the separate browser preview.
+Expo Go and bare React Native installations have separate app storage.
+
+For a non-device bundle check: `npm run export:expo` builds both mobile
+bundles. The checked-in bare React Native files remain in place; their
+original Metro command is available as `npm run start:bare`.
+
 <p align="center"><sub>Design render built from the app's own screenshots.</sub></p>
 
 # VELORA (milestone 1)
